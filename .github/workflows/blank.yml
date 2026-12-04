@@ -1,4 +1,4 @@
-# This is a basic workflow to help you get started with Actions
+
 name: Build APK
 
 on:
@@ -11,7 +11,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check project files
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
         run: |
-          ls -la
-          ls -la 11036
+          unzip -o ShortsMaker_Mobile_Pack_v2.zip -d project
+
+      - name: Find Gradle
+        run: |
+          find project -name gradlew -type f
+
+      - name: Build APK
+        run: |
+          GRADLEW=$(find project -name gradlew -type f | head -n 1)
+          test -n "$GRADLEW"
+          chmod +x "$GRADLEW"
+          cd "$(dirname "$GRADLEW")"
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShortsMaker-APK
+          path: project/**/build/outputs/apk/**/*.apk
